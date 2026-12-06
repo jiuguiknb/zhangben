@@ -59,7 +59,7 @@ def test_correction_reversal_restore_preserve_auditable_ledger(client: TestClien
     data = corrected.json()["data"]
     assert balance(client, account_id) == Decimal("88.00")
     history = client.get(f"/api/v1/transactions/{original_id}/history").json()["data"]
-    assert history["current"]["amount"] == "20.00"
+    assert Decimal(history["current"]["amount"]) == Decimal("20.00")
     assert history["current"]["status"] == "reversed"
     assert len(history["revisions"]) == 1
     assert len(history["related_transactions"]) == 2

@@ -476,7 +476,8 @@ def confirm_import(batch_id: UUID, body: ImportConfirm, db: Session = Depends(ge
     selected = set(body.row_indexes) if body.row_indexes is not None else None
     account = db.get(Account, batch.account_id)
     imported = 0
-    for index, row in enumerate(batch.staged_rows):
+    staged_rows = json.loads(json.dumps(batch.staged_rows))
+    for index, row in enumerate(staged_rows):
         if selected is not None and index not in selected:
             continue
         if row["errors"] or row["duplicate"]:
@@ -490,7 +491,7 @@ def confirm_import(batch_id: UUID, body: ImportConfirm, db: Session = Depends(ge
             amount=signed_flow(tx.kind, tx.amount), currency=tx.currency, posted_at=tx.occurred_at))
         row["transaction_id"] = str(tx.id)
         imported += 1
-    batch.staged_rows = json.loads(json.dumps(batch.staged_rows))
+    batch.staged_rows = staged_rows
     batch.status = "imported"
     db.add(AuditEvent(entity_type="import_batch", entity_id=batch.id, action="confirmed",
         after={"imported_count": imported}))
